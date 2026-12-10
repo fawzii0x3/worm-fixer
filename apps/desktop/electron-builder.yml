@@ -1,0 +1,21 @@
+appId: com.wormfixer.app
+productName: Worm Fixer
+npmRebuild: false
+asar: true
+directories:
+  output: release
+files:
+  - dist-electron/**/*
+  - dist-web/**/*
+  - "!node_modules/**/*"
+mac:
+  category: public.app-category.developer-tools
+  identity: null
+  target:
+    - zip
+    - dmg
+linux:
+  category: Development
+  target:
+    - AppImage
+    - tar.gz

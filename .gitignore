@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-electron/
+dist-web/
+release/
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
+!.env.example

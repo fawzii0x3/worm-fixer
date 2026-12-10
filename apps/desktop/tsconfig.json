@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node"], "lib": ["ESNext", "DOM"] },
+  "include": ["src", "../../packages/contracts/src", "../../packages/scanner/src"],
+  "exclude": ["../../packages/scanner/src/**/*.test.ts"]
+}

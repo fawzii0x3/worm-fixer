@@ -1,0 +1,26 @@
+{
+  "name": "@worm-fixer/desktop",
+  "version": "0.1.0",
+  "description": "Desktop app that finds, removes and helps recover from the fake-font / folderOpen supply-chain worm.",
+  "author": "fawzii0x3",
+  "private": true,
+  "type": "module",
+  "main": "dist-electron/main.cjs",
+  "productName": "Worm Fixer",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "package": "electron-builder --config electron-builder.yml --publish never",
+    "package:dir": "electron-builder --config electron-builder.yml --dir --publish never",
+    "start": "electron ."
+  },
+  "dependencies": {
+    "@worm-fixer/contracts": "workspace:*",
+    "@worm-fixer/scanner": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "electron": "45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "0.28.2"
+  }
+}
