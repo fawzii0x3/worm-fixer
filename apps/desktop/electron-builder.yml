@@ -15,6 +15,11 @@ mac:
     - zip
     - dmg
 linux:
+  # The package name is scoped (@worm-fixer/desktop), which electron-builder
+  # would otherwise use for the binary and tar.gz names: "@" is rejected in
+  # executableName and "/" nests the archive in a subdirectory.
+  executableName: worm-fixer
+  artifactName: worm-fixer-${version}-${arch}.${ext}
   category: Development
   target:
     - AppImage
