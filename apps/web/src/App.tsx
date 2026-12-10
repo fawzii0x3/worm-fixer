@@ -138,14 +138,17 @@ export function App() {
       <Sidebar
         counts={{ find: open.filter((f) => f.severity !== "low").length, clean: cleanable }}
         footer={
-          scan ? (
-            <>
-              <div className="truncate">{scan.host}</div>
-              <div>Last scan {new Date(scan.finishedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</div>
-            </>
-          ) : (
-            "Not scanned yet"
-          )
+          <>
+            {scan ? (
+              <>
+                <div className="truncate">{scan.host}</div>
+                <div>Last scan {new Date(scan.finishedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</div>
+              </>
+            ) : (
+              <div>Not scanned yet</div>
+            )}
+            <div className="mt-1 font-mono text-[11px] opacity-70">v{bridge.appVersion}</div>
+          </>
         }
         macInset={bridge.platform === "darwin"}
         onView={setView}

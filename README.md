@@ -4,9 +4,12 @@ A desktop app that finds, removes and helps recover from the fake-font / `folder
 
 ```sh
 bun install
-bun run start      # build and open the app
-bun run scan       # headless read-only scan, prints the machine report (add --json for data)
+bun run start          # build and open the app
+bun run scan           # headless read-only scan, prints the machine report (add --json for data)
 bun run test
+bun run version:check  # verify all workspace package.json versions match
+bun run version:set 0.2.0
+bun run package        # package desktop binaries (apps/desktop/release/)
 ```
 
 `bun run start` downloads the Electron runtime on first use (`node apps/desktop/node_modules/electron/install.js`

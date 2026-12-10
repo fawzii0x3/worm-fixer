@@ -197,6 +197,7 @@ export interface ChecklistState {
 
 export interface DesktopBridge {
   readonly platform: string;
+  readonly appVersion: string;
   scan(roots: ReadonlyArray<string>): Promise<ScanResult>;
   lastScan(): Promise<ScanResult | null>;
   onScanProgress(listener: (progress: ScanProgress) => void): () => void;

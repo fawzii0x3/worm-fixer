@@ -3,14 +3,87 @@ name: Release
 on:
   push:
     tags:
-      - "v*"
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Release channel"
+        required: false
+        default: preview
+        type: choice
+        options:
+          - stable
+          - nightly
+          - preview
+      version:
+        description: "Explicit semver override (e.g. 0.2.0). Defaults to package.json for stable or a dated prerelease for nightly/preview."
+        required: false
+        type: string
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.channel || 'stable' }}
+  cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  preflight:
+    name: Preflight
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      channel: ${{ steps.meta.outputs.channel }}
+      is_prerelease: ${{ steps.meta.outputs.is_prerelease }}
+      make_latest: ${{ steps.meta.outputs.make_latest }}
+      release_name: ${{ steps.meta.outputs.release_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - id: meta
+        name: Resolve release version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_CHANNEL: ${{ inputs.channel }}
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          ARGS=(--sha "$COMMIT_SHA")
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            ARGS+=(--channel "${INPUT_CHANNEL:-preview}")
+            if [ -n "$INPUT_VERSION" ]; then
+              ARGS+=(--version "$INPUT_VERSION")
+            fi
+          else
+            ARGS+=(--channel stable --tag "$REF_NAME")
+          fi
+          node scripts/version.ts resolve "${ARGS[@]}"
+
+      - name: Verify tagged workspace versions
+        if: github.event_name == 'push'
+        run: node scripts/version.ts check --expect "${{ steps.meta.outputs.tag }}"
+
+      - name: Stamp workspace versions for build check
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/version.ts set "${{ steps.meta.outputs.version }}"
+
+      - name: Typecheck and test
+        run: bun run typecheck && bun run test
+
   build:
     name: Build (${{ matrix.os }})
+    needs: preflight
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -28,8 +101,8 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Typecheck and test
-        run: bun run typecheck && bun run test
+      - name: Stamp release version
+        run: node scripts/version.ts set "${{ needs.preflight.outputs.version }}"
 
       - name: Package desktop app
         run: bun run package
@@ -47,19 +120,39 @@ jobs:
 
   publish:
     name: Publish GitHub Release
-    needs: build
+    needs: [preflight, build]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - name: Download release artifacts
+        uses: actions/download-artifact@v4
         with:
           path: artifacts
           merge-multiple: true
 
+      - name: Generate SHA-256 checksums
+        run: |
+          cd artifacts
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.preflight.outputs.tag }}
+          RELEASE_NAME: ${{ needs.preflight.outputs.release_name }}
+          IS_PRERELEASE: ${{ needs.preflight.outputs.is_prerelease }}
+          MAKE_LATEST: ${{ needs.preflight.outputs.make_latest }}
+          COMMIT_SHA: ${{ github.sha }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" artifacts/* \
-            --repo "${GITHUB_REPOSITORY}" \
-            --title "${GITHUB_REF_NAME}" \
-            --generate-notes
+          FLAGS=(--repo "${GITHUB_REPOSITORY}" --title "${RELEASE_NAME}" --target "${COMMIT_SHA}" --generate-notes)
+          if [ "${IS_PRERELEASE}" = "true" ]; then
+            FLAGS+=(--prerelease)
+          fi
+          if [ "${MAKE_LATEST}" = "true" ]; then
+            FLAGS+=(--latest)
+          else
+            FLAGS+=(--latest=false)
+          fi
+          gh release create "${TAG}" artifacts/* "${FLAGS[@]}"

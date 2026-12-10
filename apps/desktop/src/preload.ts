@@ -5,8 +5,11 @@ import { contextBridge, ipcRenderer } from "electron";
 
 import * as Channels from "./ipc/channels.ts";
 
+declare const __APP_VERSION__: string;
+
 const bridge: DesktopBridge = {
   platform: process.platform,
+  appVersion: typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "0.0.0",
   scan: (roots) => ipcRenderer.invoke(Channels.SCAN_CHANNEL, roots),
   lastScan: () => ipcRenderer.invoke(Channels.LAST_SCAN_CHANNEL),
   onScanProgress: (listener) => {

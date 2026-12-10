@@ -3,6 +3,7 @@
 import type { Finding, RotationGate, ScanResult } from "@worm-fixer/contracts";
 
 import type { ActionLogEntry } from "./session.ts";
+import { APP_VERSION } from "./version.ts";
 
 const code = (s: string) => `\`${s.replace(/`/g, "'")}\``;
 const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -27,7 +28,7 @@ export function buildReport(result: ScanResult | null, log: ReadonlyArray<Action
   out.push(`## Machine report, host ${code(result.host)}`);
   out.push("");
   out.push(
-    `Scan by Worm Fixer, ${result.startedAt.slice(0, 16).replace("T", " ")} UTC, user ${code(result.user)}. ` +
+    `Scan by Worm Fixer v${APP_VERSION}, ${result.startedAt.slice(0, 16).replace("T", " ")} UTC, user ${code(result.user)}. ` +
       "The scan is read-only: it runs no repo code, fetches nothing and pushes nothing, and reads no `.env` contents. " +
       "This report does not call the machine clean. That decision, and secret rotation, belong to a human.",
   );

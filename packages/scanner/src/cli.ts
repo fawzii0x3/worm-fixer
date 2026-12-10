@@ -4,8 +4,13 @@
 import { defaultRoots } from "./discover.ts";
 import { defaultContext } from "./scanner.ts";
 import { Session } from "./session.ts";
+import { APP_VERSION } from "./version.ts";
 
 const args = process.argv.slice(2);
+if (args.includes("--version") || args.includes("-v")) {
+  console.log(`worm-fixer v${APP_VERSION}`);
+  process.exit(0);
+}
 const json = args.includes("--json");
 const roots = args.filter((a) => !a.startsWith("--"));
 const session = new Session(defaultContext());

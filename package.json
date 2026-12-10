@@ -12,8 +12,10 @@
     "package": "bun run build && bun run --cwd apps/desktop package",
     "start": "bun run build && node apps/desktop/node_modules/electron/install.js && bun run --cwd apps/desktop start",
     "scan": "node packages/scanner/src/cli.ts",
-    "test": "node --test \"packages/*/src/**/*.test.ts\"",
-    "typecheck": "tsc -p packages/scanner && tsc -p apps/desktop && tsc -p apps/web"
+    "test": "node --test \"packages/*/src/**/*.test.ts\" \"scripts/*.test.ts\"",
+    "typecheck": "tsc -p packages/scanner && tsc -p apps/desktop && tsc -p apps/web",
+    "version:check": "node scripts/version.ts check",
+    "version:set": "node scripts/version.ts set"
   },
   "devDependencies": {
     "typescript": "7.0.2"

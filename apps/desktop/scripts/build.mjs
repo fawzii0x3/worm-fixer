@@ -1,17 +1,21 @@
 // Bundles the main process and the preload into CommonJS files Electron can load.
 // The preload runs sandboxed, so it must be one file with nothing but `electron` external.
 import { build } from "esbuild";
-import { cpSync, existsSync, rmSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
 const shared = {
   bundle: true,
   platform: "node",
   format: "cjs",
   target: "node22",
   external: ["electron"],
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+  },
   sourcemap: false,
   logLevel: "info",
 };
