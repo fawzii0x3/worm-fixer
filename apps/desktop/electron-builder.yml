@@ -11,9 +11,13 @@ files:
 mac:
   category: public.app-category.developer-tools
   identity: null
+  # Arch is pinned so the output does not depend on the build host: CI
+  # packages on Intel runners, releases on Apple Silicon ones.
   target:
-    - zip
-    - dmg
+    - target: zip
+      arch: arm64
+    - target: dmg
+      arch: arm64
 linux:
   # The package name is scoped (@worm-fixer/desktop), which electron-builder
   # would otherwise use for the binary and tar.gz names: "@" is rejected in

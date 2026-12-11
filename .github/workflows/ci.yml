@@ -16,7 +16,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
+        # macOS arm64 hosted runners (macos-latest) are intermittently never
+        # assigned, which cancels the job after 15 minutes
+        # (actions/runner-images#15291). Intel macOS runners are unaffected;
+        # electron-builder.yml pins the mac arch, so artifacts are unchanged.
+        os: [macos-26-intel, ubuntu-latest]
     steps:
       - uses: actions/checkout@v4
 
@@ -48,7 +52,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
+        # macOS arm64 hosted runners (macos-latest) are intermittently never
+        # assigned, which cancels the job after 15 minutes
+        # (actions/runner-images#15291). Intel macOS runners are unaffected;
+        # electron-builder.yml pins the mac arch, so artifacts are unchanged.
+        os: [macos-26-intel, ubuntu-latest]
     steps:
       - uses: actions/checkout@v4
 
